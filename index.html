@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flying Cat — Petualangan di Atas Lava</title>
+  <meta name="description" content="Game petualangan 2D: bantu kucing mengantar peti harta melewati lava dan elang menuju zona finish.">
+  <meta name="theme-color" content="#0d0a14">
+  <link rel="stylesheet" href="assets/fa/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="backdrop__glow"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" id="brand-home" aria-label="Kembali ke menu Flying Cat">
+        <img class="brand__cat" src="assets/Cat_player/CAT BASE_1.png" alt="" width="32" height="32">
+        <span class="brand__name">Flying Cat</span>
+      </a>
+      <p class="topbar__meta">
+        <span class="sep" aria-hidden="true"></span>
+        <span id="topbar-level">Level 1 dari 10</span>
+      </p>
+    </header>
+
+    <section class="stage" id="stage" tabindex="-1" aria-label="Area permainan Flying Cat">
+      <canvas id="game" width="960" height="540" aria-label="Permainan Flying Cat"></canvas>
+
+      <div class="hud" id="hud" aria-hidden="true">
+        <div class="hud__side">
+          <span class="hud__level" id="hud-level">LEVEL 01</span>
+          <div class="lives" id="hud-lives" aria-label="Nyawa tersisa"></div>
+        </div>
+
+        <div class="hud__chests">
+          <span class="hud__label">Peti</span>
+          <span class="meter"><span class="meter__fill" id="chest-fill"></span></span>
+          <span class="hud__count" id="chest-count">0/1</span>
+        </div>
+
+        <div class="hud__side hud__side--end">
+          <span class="hud__score"><span class="hud__label">Skor</span><strong id="hud-score">0</strong></span>
+          <button class="icon-btn" id="btn-sound" type="button" aria-label="Matikan suara" aria-pressed="false">
+            <i class="fa-solid fa-volume-high icon-waves"></i>
+            <i class="fa-solid fa-volume-xmark icon-mute"></i>
+          </button>
+          <button class="icon-btn" id="btn-pause" type="button" aria-label="Jeda permainan">
+            <i class="fa-solid fa-pause"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu utama: satu pintu masuk, pilihan level muncul setelah Start Game -->
+      <section class="screen screen--menu is-open" id="screen-menu" aria-labelledby="menu-title">
+        <div class="void" aria-hidden="true">
+          <span class="void__rays"></span>
+          <span class="void__mist void__mist--a"></span>
+          <span class="void__mist void__mist--b"></span>
+          <img class="void__cat" src="assets/Cat_player/CAT BASE_1.png" alt="" width="32" height="32">
+          <span class="void__vignette"></span>
+        </div>
+
+        <div class="menu">
+          <h1 class="title" id="menu-title">Flying Cat</h1>
+
+          <div class="menu__actions">
+            <button class="menu-link" id="btn-play" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label" id="btn-play-label">Start Game</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pilihan level: muncul setelah Start Game ditekan -->
+      <section class="screen screen--levels" id="screen-levels" aria-hidden="true" aria-labelledby="levels-title">
+        <div class="levels-panel">
+          <h2 class="levels-title" id="levels-title">Pilih Level</h2>
+          <p class="levels__note" id="levels-note">Selesaikan sebuah level untuk membuka level berikutnya.</p>
+
+          <div class="level-grid" id="level-grid" role="group" aria-label="Pilihan level"></div>
+
+          <div class="levels__foot">
+            <span class="record">Rekor <strong id="menu-best">0</strong></span>
+            <button class="btn btn--quiet levels__back" id="btn-levels-back" type="button">Kembali</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--pause" id="screen-pause" aria-hidden="true" aria-labelledby="pause-title">
+        <div class="pause-panel">
+          <h2 class="pause-panel__title" id="pause-title">Game Paused</h2>
+          <div class="pause-panel__actions">
+            <button class="menu-link" id="btn-resume" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Lanjutkan</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+            <button class="menu-link" id="btn-restart-pause" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Ulangi Level</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+            <button class="menu-link" id="btn-menu-pause" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Menu Utama</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--result screen--clear" id="screen-clear" aria-hidden="true" aria-labelledby="clear-title">
+        <div class="result-panel">
+          <h2 class="result-panel__title" id="clear-title">Level 1 Beres</h2>
+          <div class="result-stats">
+            <div class="result-stat"><span>Peti</span><strong id="clear-chests">1/1</strong></div>
+            <div class="result-stat"><span>Bonus</span><strong>+200</strong></div>
+            <div class="result-stat"><span>Skor</span><strong id="clear-score">300</strong></div>
+          </div>
+          <div class="result-panel__actions">
+            <button class="menu-link" id="btn-next" type="button" data-action="next">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Level Berikutnya</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+            <button class="menu-link" id="btn-replay" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Ulangi</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+            <button class="menu-link" id="btn-menu-clear" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Menu Utama</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--result screen--over" id="screen-over" aria-hidden="true" aria-labelledby="over-title">
+        <div class="result-panel">
+          <h2 class="result-panel__title result-panel__title--over" id="over-title">Petualangan Berakhir</h2>
+          <p class="result-panel__body">Nyawa habis di level <span id="over-level">1</span>. Skor akhir <strong id="over-score">0</strong>.</p>
+          <div class="result-panel__actions">
+            <button class="menu-link" id="btn-retry" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Coba Lagi</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+            <button class="menu-link" id="btn-menu-over" type="button">
+              <span class="menu-link__rule" aria-hidden="true"></span>
+              <span class="menu-link__label">Pilih Level</span>
+              <span class="menu-link__rule menu-link__rule--end" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status"></div>
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </section>
+
+    <footer class="footer">
+      <p class="footer__keys">
+        <span><kbd>A</kbd><kbd>D</kbd> gerak</span>
+        <span><kbd>W</kbd><kbd>Spasi</kbd> terbang</span>
+        <span><kbd>Q</kbd> jatuhkan peti</span>
+        <span><kbd>Esc</kbd> jeda</span>
+      </p>
+    </footer>
+  </main>
+
+  <noscript>
+    <p class="noscript">Game ini membutuhkan JavaScript. Aktifkan JavaScript lalu muat ulang halaman.</p>
+  </noscript>
+
+  <script src="js/assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
